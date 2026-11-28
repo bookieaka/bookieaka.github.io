@@ -1,0 +1,6 @@
+name = "bookieaka-drive-media"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:8787,https://bookieaka.github.io"

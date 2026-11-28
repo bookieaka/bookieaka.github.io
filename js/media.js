@@ -24,6 +24,8 @@ const media = [
 ];
 
 const mediaFrame = document.querySelector(".motto-media");
+const configuredProxyUrl = document.querySelector('meta[name="media-proxy-url"]')?.content.trim();
+const mediaProxyUrl = configuredProxyUrl?.replace(/\/+$/, "") || "";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const failedMedia = new Set();
 let activeMedia = null;
@@ -63,16 +65,18 @@ function loadNext(attempted = new Set()) {
 
     attempted.add(item.id);
     const element = document.createElement(isVideo(item) ? "video" : "img");
-    const source = `/api/media/${item.id}`;
+    const source = `${mediaProxyUrl}/api/media/${item.id}`;
     let settled = false;
 
     if (element instanceof HTMLVideoElement) {
+        element.crossOrigin = "anonymous";
         element.muted = true;
         element.playsInline = true;
         element.loop = true;
         element.preload = "metadata";
         element.setAttribute("aria-hidden", "true");
     } else {
+        element.crossOrigin = "anonymous";
         element.alt = "";
         element.decoding = "async";
         element.setAttribute("aria-hidden", "true");
