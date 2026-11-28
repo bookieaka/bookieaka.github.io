@@ -44,7 +44,8 @@ async function fetchMediaList(apiKey) {
             { headers: { "X-Goog-Api-Key": apiKey } }
         );
         if (!response.ok) {
-            throw new Error(`Google Drive listing failed with HTTP ${response.status}.`);
+            const details = (await response.text()).slice(0, 1000);
+            throw new Error(`Google Drive listing failed with HTTP ${response.status}: ${details}`);
         }
 
         const data = await response.json();

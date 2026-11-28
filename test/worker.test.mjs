@@ -149,6 +149,29 @@ test("reports a missing API key without making an upstream request", async t => 
     assert.equal(response.status, 503);
 });
 
+test("logs Google API rejection details without returning them to the browser", async t => {
+    let loggedError;
+    t.mock.method(console, "error", (_message, error) => {
+        loggedError = error;
+    });
+    t.mock.method(globalThis, "fetch", async () => new Response(
+        JSON.stringify({ error: { message: "API key is invalid" } }),
+        { status: 403, headers: { "content-type": "application/json" } }
+    ));
+
+    const response = await worker.fetch(new Request("https://media.example/api/media/list", {
+        headers: { Origin: origin }
+    }), {
+        ALLOWED_ORIGINS: origin,
+        DRIVE_API_KEY: "rejected-key"
+    });
+
+    assert.equal(response.status, 502);
+    assert.match(loggedError.message, /HTTP 403/);
+    assert.match(loggedError.message, /API key is invalid/);
+    assert.doesNotMatch(await response.text(), /API key is invalid/);
+});
+
 test("completes Google's virus-scan confirmation for large video ranges", async t => {
     const fileId = "large-video-id";
     let confirmedRequest;
