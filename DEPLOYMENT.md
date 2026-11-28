@@ -20,13 +20,30 @@ Drive media so the files do not need to be copied into this repository.
    domain). For a project site, the project name is a path after that origin;
    it is not part of the origin value used below.
 
-## 2. Deploy the media proxy
+## 2. Allow the Worker to list the shared Drive folder
+
+The Worker now discovers media from the public folder automatically. It uses
+the Google Drive API, so create a key without putting it in the site code:
+
+1. In Google Cloud Console, create or select a project and enable the **Google
+   Drive API**.
+2. Create an API key under **APIs & Services → Credentials**. Restrict the key
+   to the Google Drive API. Do not use website/referrer restrictions; requests
+   are made by the Cloudflare Worker, not by the browser.
+3. Keep the folder shared so anyone with its link can view its files.
 
 Install Node.js and Wrangler, then sign in to Cloudflare:
 
 ```powershell
 npm install --global wrangler
 wrangler login
+```
+
+From the project directory, save the key as a Cloudflare secret. Wrangler
+prompts for the value; do not commit the key to GitHub:
+
+```powershell
+wrangler secret put DRIVE_API_KEY
 ```
 
 The Pages origin `https://bookieaka.github.io` is already included in
@@ -61,22 +78,28 @@ the URL free of a trailing slash. Leave the tag empty when using the local
 
 ## Local preview
 
-The existing Node server still serves the page and proxies media locally:
+The Node server also needs the Google API key in its environment. In PowerShell,
+enter it at the prompt and then start the server:
 
 ```powershell
+$env:DRIVE_API_KEY = Read-Host "Google Drive API key"
 node .\server.mjs
 ```
 
-Open `http://localhost:3000`. If testing the Worker itself locally, run
-`wrangler dev` and include its local origin in `ALLOWED_ORIGINS`.
+Open `http://localhost:3000`.
 
 ## Media access and maintenance
 
-The Worker only accepts the Drive file IDs listed in both `js/media.js` and
-`src/index.js`. When adding or removing media, update both lists. Drive files
-must remain accessible to anyone with the link. All listed file IDs and their
-media are public to site visitors; this proxy does not make them private. The
-origin check protects browser access from other websites, but it is not visitor
-authentication; public media endpoints can still be requested directly. The
-decorative media mask autoplays videos and rotates media even when a visitor's
-device requests reduced motion.
+The Worker discovers supported image and video files directly inside the
+configured shared folder; it does not scan subfolders or your entire Drive.
+New uploads appear after the Worker list cache expires (up to five minutes) and
+the page is refreshed. There is no file-size filter; very large videos may take
+longer to load. Google Drive's large-file virus-scan confirmation is handled by
+the Worker.
+
+All discovered media must be accessible to anyone with the link and is public
+to site visitors; the proxy does not make it private. The origin check protects
+browser access from other websites, but it is not visitor authentication;
+public media endpoints can still be requested directly. The decorative media
+mask autoplays videos and rotates media even when a visitor's device requests
+reduced motion.

@@ -1,38 +1,14 @@
-const media = [
-    { id: "1j7LjVfIiJT7KiPRVRtFe3PpuCrGs7t8e", name: "2019_Piggy.jpg" },
-    { id: "1-kOqHYqvP6QgikuBM8-WzhRN2ZtwgkYs", name: "2021_xmastree.gif" },
-    { id: "1-iuOfVuLV41CK32hZ4W1Czprj47VEkun", name: "2022_GoTiger.gif" },
-    { id: "161FoiDA9khlM0NzRFy2Du0R3n3zu1Iap", name: "2023_YoRabbit.png" },
-    { id: "1OKRcaFZgrKp_YuOh2gc3JP-q-y6rTjYd", name: "2024_Dragon.mp4" },
-    { id: "1-IR0egeMS98Q5rs8YLg-bwgARk8_c2xJ", name: "2025_FunnySnake.mp4" },
-    { id: "1pn06MCh4jMoE0SWXjILClO2euWg-hHC9", name: "BKK.jpg" },
-    { id: "1-Pkosxl4xsrmMOfyOx5V5P8MfL5S2oS4", name: "BooKieaka_Profile2024.png" },
-    { id: "1WPLvtMiFFSxYzWt0N-fBB0gffYxTa7te", name: "BW2018-04edit.mp4" },
-    { id: "1T7yzW2n7TKwMR23U4NHnWG1bBNZltGog", name: "DDLogo.mp4" },
-    { id: "1ikiSKs3PHh5FKklrwupRwEtymkav9jKK", name: "DMHT FinalShot.mp4" },
-    { id: "1N4jAitpY01VUNcLRWg5gtrVm_E71OgYm", name: "Elder_02.mp4" },
-    { id: "1w0t16l2x2pGuYV7XiuRvOEbON4YiTMoa", name: "FOX_songran_Master.mp4" },
-    { id: "1rXBzQW59WaSx2zhyc4ivjJhu96OHM1Ez", name: "Graph05.mp4" },
-    { id: "1-VTARWvoXyhbTc-KA1A4uS9UZ3hZmy6N", name: "HMBhumibol.png" },
-    { id: "1SwrdAqX8cA5rDen4sHkOYF-2xYiySYBG", name: "ItDemoReel.mp4" },
-    { id: "1rA-b2mOB-4gi7Lwu7VD0-VRYdTnbQJ3K", name: "JD_Short_Master.mp4" },
-    { id: "1jn_XzGhDGqqlERY3fnEXmRN_IheqQPUT", name: "JG40_CG.mp4" },
-    { id: "108shJJkJrPWwUy0biKT0Hv1KYdG5E9Ri", name: "KC_Open.mp4" },
-    { id: "1ALuduf01Dj99cTpMB4XKBhEJOmiFdLP4", name: "Map25d.mp4" },
-    { id: "1eT-AkxpCqWehuC167XsqLsmFzGROHnrV", name: "MasterCorruption_2.mp4" },
-    { id: "1DfvfoW0JWgWQNJQqqMDLDx82hVrRksYc", name: "Muscle shooting soccer SIDE on alpha channel.mp4" }
-];
-
 const mediaFrame = document.querySelector(".motto-media");
 const configuredProxyUrl = document.querySelector('meta[name="media-proxy-url"]')?.content.trim();
 const mediaProxyUrl = configuredProxyUrl?.replace(/\/+$/, "") || "";
 const failedMedia = new Set();
+let media = [];
 let activeMedia = null;
 let activeId = null;
 let rotationTimer;
 
 function isVideo(item) {
-    return item.name.toLowerCase().endsWith(".mp4");
+    return item.mimeType.startsWith("video/");
 }
 
 function chooseMedia(attempted) {
@@ -80,9 +56,10 @@ function loadNext(attempted = new Set()) {
 
     mediaFrame.append(element);
 
+    const timeoutMs = Math.max(20000, Math.min(60000, Number(item.size || 0) / 1048576 * 1000));
     const timeout = window.setTimeout(() => {
         fail(new Error("Timed out while loading Google Drive media."));
-    }, 20000);
+    }, timeoutMs);
 
     function fail(error) {
         if (settled) return;
@@ -134,8 +111,27 @@ function loadNext(attempted = new Set()) {
     if (element instanceof HTMLVideoElement) element.load();
 }
 
+async function initializeMedia() {
+    try {
+        const response = await fetch(`${mediaProxyUrl}/api/media/list`);
+        if (!response.ok) {
+            throw new Error(`Drive media listing failed with HTTP ${response.status}.`);
+        }
+
+        const items = await response.json();
+        if (!Array.isArray(items) || items.length === 0) {
+            throw new Error("The shared Drive folder contains no supported image or video files.");
+        }
+
+        media = items;
+        loadNext();
+    } catch (error) {
+        console.error("Unable to load the media list from Google Drive.", error);
+    }
+}
+
 if (mediaFrame) {
-    loadNext();
+    initializeMedia();
 }
 
 window.addEventListener("pagehide", () => {
