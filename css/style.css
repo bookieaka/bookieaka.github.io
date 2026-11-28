@@ -1,28 +1,193 @@
+:root {
+    color-scheme: light;
+    --background: #fff;
+    --foreground: #111;
+    --font: "Work Sans", Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: Arial, sans-serif;
     margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font);
+}
+
+.landing {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+}
+
+.landing-stage {
+    position: relative;
+    width: min(100vw, 133.333svh);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     padding: 0;
-    background-color: #f4f4f4;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
-header {
-    background-color: #333;
-    color: white;
-    padding: 1rem;
-    text-align: center;
+.motto-media {
+    position: absolute;
+    top: 15.625%;
+    left: 0;
+    width: 83.984375%;
+    aspect-ratio: 860 / 449;
+    overflow: hidden;
+    background: var(--foreground);
+    -webkit-mask-image: url("../motto-mask.svg");
+    mask-image: url("../motto-mask.svg");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
 }
 
-main {
-    padding: 2rem;
-    text-align: center;
-}
-
-footer {
-    background-color: #333;
-    color: white;
-    text-align: center;
-    padding: 1rem;
-    position: fixed;
-    bottom: 0;
+.motto-media > img,
+.motto-media > video {
+    position: absolute;
+    inset: 0;
     width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 450ms ease;
+}
+
+.motto-media > .is-active {
+    opacity: 1;
+}
+
+.intro {
+    position: absolute;
+    top: 46.94%;
+    left: 68.75%;
+    width: 30%;
+}
+
+.intro__name {
+    margin: 0;
+    font-size: 2.34375cqw;
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 1.17;
+    text-transform: uppercase;
+}
+
+.intro__bio {
+    width: 85%;
+    margin: 0.25cqw 0 0;
+    font-size: 1.171875cqw;
+    line-height: 1.17;
+}
+
+.intro__bio strong {
+    font-weight: 700;
+}
+
+.landing-links {
+    position: absolute;
+    top: 68.1%;
+    left: 68.75%;
+    width: 30%;
+    font-size: 1.415cqw;
+    line-height: 2.64cqw;
+}
+
+.landing-links p {
+    margin: 0;
+}
+
+.landing-links a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.landing-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.landing-links a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .landing {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .landing-stage {
+        display: flex;
+        width: 100%;
+        min-height: calc(100svh - 3rem);
+        aspect-ratio: auto;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(1.5rem, 5vh, 3rem);
+        overflow: visible;
+    }
+
+    .motto-media {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        flex: none;
+    }
+
+    .intro {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: min(100%, 22rem);
+        margin-left: auto;
+    }
+
+    .intro__name {
+        font-size: clamp(1.125rem, 5vw, 1.5rem);
+    }
+
+    .intro__bio {
+        width: 100%;
+        margin-top: 0.35rem;
+        font-size: 0.875rem;
+        line-height: 1.35;
+    }
+
+    .landing-links {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: min(100%, 22rem);
+        margin: -1.5rem 0 0 auto;
+        font-size: 0.875rem;
+        line-height: 1.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motto-media > img,
+    .motto-media > video {
+        transition: none;
+    }
 }
