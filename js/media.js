@@ -26,7 +26,6 @@ const media = [
 const mediaFrame = document.querySelector(".motto-media");
 const configuredProxyUrl = document.querySelector('meta[name="media-proxy-url"]')?.content.trim();
 const mediaProxyUrl = configuredProxyUrl?.replace(/\/+$/, "") || "";
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const failedMedia = new Set();
 let activeMedia = null;
 let activeId = null;
@@ -40,15 +39,12 @@ function chooseMedia(attempted) {
     let candidates = media.filter(item =>
         item.id !== activeId &&
         !failedMedia.has(item.id) &&
-        !attempted.has(item.id) &&
-        (!reducedMotion || !/\.(gif|mp4)$/i.test(item.name))
+        !attempted.has(item.id)
     );
 
     if (!candidates.length && attempted.size === 0) {
         failedMedia.clear();
-        candidates = media.filter(item =>
-            item.id !== activeId && (!reducedMotion || !/\.(gif|mp4)$/i.test(item.name))
-        );
+        candidates = media.filter(item => item.id !== activeId);
     }
 
     if (!candidates.length) {
@@ -103,7 +99,7 @@ function loadNext(attempted = new Set()) {
         settled = true;
         window.clearTimeout(timeout);
 
-        if (element instanceof HTMLVideoElement && !reducedMotion) {
+        if (element instanceof HTMLVideoElement) {
             try {
                 await element.play();
             } catch (error) {
@@ -124,9 +120,7 @@ function loadNext(attempted = new Set()) {
             }, 500);
         }
 
-        if (!reducedMotion) {
-            rotationTimer = window.setTimeout(() => loadNext(), 12000);
-        }
+        rotationTimer = window.setTimeout(() => loadNext(), 12000);
     }
 
     element.addEventListener("error", () => fail(new Error("The media request failed.")), { once: true });

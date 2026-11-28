@@ -77,4 +77,6 @@ The Worker only accepts the Drive file IDs listed in both `js/media.js` and
 must remain accessible to anyone with the link. All listed file IDs and their
 media are public to site visitors; this proxy does not make them private. The
 origin check protects browser access from other websites, but it is not visitor
-authentication; public media endpoints can still be requested directly.
+authentication; public media endpoints can still be requested directly. The
+decorative media mask autoplays videos and rotates media even when a visitor's
+device requests reduced motion.
