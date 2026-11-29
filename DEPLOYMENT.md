@@ -94,12 +94,16 @@ The Worker discovers supported image and video files directly inside the
 configured shared folder; it does not scan subfolders or your entire Drive.
 New uploads appear after the Worker list cache expires (up to five minutes) and
 the page is refreshed. There is no file-size filter; very large videos may take
-longer to load. Google Drive's large-file virus-scan confirmation is handled by
-the Worker.
+longer to load. For faster startup and broader browser support, encode videos as
+MP4 with H.264 video and AAC audio, keep resolution and bitrate appropriate for
+the page, and move the MP4's metadata (`moov` atom) to the beginning of the file
+(often called “fast start” or “web optimized”). Google Drive's large-file
+virus-scan confirmation is handled by the Worker.
 
 All discovered media must be accessible to anyone with the link and is public
 to site visitors; the proxy does not make it private. The origin check protects
 browser access from other websites, but it is not visitor authentication;
 public media endpoints can still be requested directly. The decorative media
 mask autoplays videos and rotates media even when a visitor's device requests
-reduced motion.
+reduced motion. A video is only shown after playback actually starts; videos
+that cannot play are skipped instead of leaving their first frame on screen.

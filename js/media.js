@@ -67,22 +67,14 @@ function loadNext(attempted = new Set()) {
         window.clearTimeout(timeout);
         failedMedia.add(item.id);
         element.remove();
-        console.error(`Unable to load ${item.name} from Google Drive.`, error);
+        console.error(`Unable to load or play ${item.name} from Google Drive.`, error);
         window.setTimeout(() => loadNext(attempted), 1000);
     }
 
-    async function activate() {
+    function activate() {
         if (settled) return;
         settled = true;
         window.clearTimeout(timeout);
-
-        if (element instanceof HTMLVideoElement) {
-            try {
-                await element.play();
-            } catch (error) {
-                console.error(`Unable to autoplay ${item.name}.`, error);
-            }
-        }
 
         element.classList.add("is-active");
         const previous = activeMedia;
@@ -101,11 +93,14 @@ function loadNext(attempted = new Set()) {
     }
 
     element.addEventListener("error", () => fail(new Error("The media request failed.")), { once: true });
-    element.addEventListener(
-        element instanceof HTMLVideoElement ? "loadeddata" : "load",
-        activate,
-        { once: true }
-    );
+    if (element instanceof HTMLVideoElement) {
+        element.addEventListener("loadeddata", () => {
+            element.play().catch(fail);
+        }, { once: true });
+        element.addEventListener("playing", activate, { once: true });
+    } else {
+        element.addEventListener("load", activate, { once: true });
+    }
     element.src = source;
 
     if (element instanceof HTMLVideoElement) element.load();
