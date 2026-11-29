@@ -151,7 +151,8 @@ body {
         position: relative;
         top: auto;
         left: auto;
-        width: 100%;
+        width: 110%;
+        margin-left: -5%;
         flex: none;
     }
 
