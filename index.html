@@ -6,8 +6,12 @@
     <meta name="theme-color" content="#ffffff">
     <meta name="media-proxy-url" content="https://bookieaka-drive-media.landingpagemedia.workers.dev">
     <title>Ittiphon Chuatong — Motion Graphic Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/media.js" defer></script>
+    <script src="js/contact.js" defer></script>
 </head>
 <body>
     <main class="landing">
@@ -28,9 +32,45 @@
 
             <nav class="landing-links" aria-label="Portfolio and contact">
                 <a href="portfolio.html"><strong>Portfolio</strong></a> |  <a href="index.html">Home</a>
-                <p><a href="mailto:bookieaka@gmail.com">Contact me : <strong>bookieaka@gmail.com</strong></a></p>
+                <p><button class="contact-trigger" type="button" aria-haspopup="dialog" aria-controls="contact-dialog">Contact me : <strong>Here</strong></button></p>
             </nav>
         </div>
     </main>
+
+    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+        <div class="contact-dialog__header">
+            <h2 id="contact-dialog-title">Connecting me</h2>
+            <form method="dialog">
+                <button class="contact-dialog__close" type="submit" aria-label="Close contact information">×</button>
+            </form>
+        </div>
+        <ul class="contact-list">
+            <li>
+                <span>Email</span>
+                <a href="mailto:bookieaka@gmail.com">bookieaka@gmail.com</a>
+            </li>
+            <li>
+                <span>Instagram
+                <a class="contact-list__link" href="https://www.instagram.com/bookieaka" target="_blank" rel="noopener noreferrer">
+                    <svg class="contact-list__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <circle class="contact-list__icon-dot" cx="17.5" cy="6.5" r="1"></circle>
+                    </svg></span>
+                    @bookieaka
+                </a>
+            </li>
+        </ul>
+        <section class="microstock" aria-labelledby="microstock-title">
+            <h3 id="microstock-title">Support me on Microstock</h3>
+            <div class="microstock__links">
+                <a href="https://stock.adobe.com/th/contributor/207617545/bookieakaITCH" target="_blank" rel="noopener noreferrer">Adobe Stock</a>
+                <a href="https://www.shutterstock.com/g/bookieaka" target="_blank" rel="noopener noreferrer">Shutterstock</a>
+                <a href="https://depositphotos.com/portfolio-34073326.html?content=video" target="_blank" rel="noopener noreferrer">Depositphotos</a>
+                <a href="https://www.pond5.com/artist/bookieakaITCH?ref=bookieakaITCH" target="_blank" rel="noopener noreferrer">Pond5</a>
+                <a href="https://www.istockphoto.com/th/portfolio/bookieaka" target="_blank" rel="noopener noreferrer">iStock</a>
+            </div>
+        </section>
+    </dialog>
 </body>
 </html>

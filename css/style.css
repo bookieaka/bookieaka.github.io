@@ -131,6 +131,136 @@ body {
     outline-offset: 3px;
 }
 
+.contact-trigger {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.contact-trigger:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.contact-trigger:focus-visible,
+.contact-dialog a:focus-visible,
+.contact-dialog__close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.contact-dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 1px solid #111;
+    background: var(--background);
+    color: var(--foreground);
+}
+
+.contact-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.contact-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.contact-dialog__header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.contact-dialog__header form {
+    margin: 0;
+}
+
+.contact-dialog__close {
+    padding: 0.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.contact-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contact-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.contact-list__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.contact-list__icon {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.contact-list__icon-dot {
+    fill: currentColor;
+    stroke: none;
+}
+
+.contact-dialog a {
+    color: inherit;
+    font-weight: 700;
+}
+
+.microstock {
+    margin-top: 1.5rem;
+}
+
+.microstock h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.microstock__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.microstock__links a {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    background: var(--foreground);
+    color: var(--background);
+    text-align: center;
+    text-decoration: none;
+}
+
+.microstock__links a:hover {
+    opacity: 0.8;
+}
+
 @media (max-width: 700px) {
     .landing {
         padding: 1.5rem 1.25rem;
