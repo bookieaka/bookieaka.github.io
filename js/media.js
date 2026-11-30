@@ -32,6 +32,17 @@ function chooseMedia(attempted) {
         let candidates = mediaQueue.filter(item =>
             !failedMedia.has(item.id) && !attempted.has(item.id)
         );
+        const preferredImage = media.find(item =>
+            item.mimeType.startsWith("image/") &&
+            item.name &&
+            !failedMedia.has(item.id) &&
+            !attempted.has(item.id)
+        );
+        if (preferredImage) {
+            mediaQueue = mediaQueue.filter(item => item.id !== preferredImage.id);
+            return preferredImage;
+        }
+
         const lightweight = candidates.filter(item =>
             Number(item.size) > 0 && Number(item.size) <= homeMediaMaxBytes
         );
