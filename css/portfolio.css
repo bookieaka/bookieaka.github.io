@@ -171,7 +171,7 @@
 }
 
 .portfolio-thumbnail[aria-pressed="true"] {
-    border-color: #00000000;
+    border-color: #626157;
     box-shadow: 0 0 0 3px #92907d;
 }
 
