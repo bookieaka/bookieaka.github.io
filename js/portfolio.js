@@ -3,6 +3,7 @@ const playerStatus = document.querySelector("#portfolio-status");
 const thumbnailTrack = document.querySelector("#portfolio-thumbnails");
 const listStatus = document.querySelector("#portfolio-list-status");
 const countStatus = document.querySelector("#portfolio-count");
+const selectedName = document.querySelector("#portfolio-selected-name");
 const carouselButtons = document.querySelectorAll(".portfolio-carousel__arrow");
 const configuredProxyUrl = document.querySelector('meta[name="media-proxy-url"]')?.content.trim();
 const mediaProxyUrl = configuredProxyUrl?.replace(/\/+$/, "") || "";
@@ -22,8 +23,12 @@ function setPlayerMessage(message) {
     playerStatus.hidden = !message;
 }
 
+function displayNameFor(item, index) {
+    return item.name?.replace(/\.[^.]+$/, "") || `Media ${index + 1}`;
+}
+
 function createThumbnail(item, index) {
-    const labelText = item.name?.replace(/\.[^.]+$/, "") || `Media ${index + 1}`;
+    const labelText = displayNameFor(item, index);
     const button = document.createElement("button");
     button.className = "portfolio-thumbnail";
     button.type = "button";
@@ -94,6 +99,8 @@ function selectMedia(index, shouldPlay) {
     if (!item) return;
 
     selectedIndex = index;
+    selectedName.textContent = displayNameFor(item, index);
+    selectedName.hidden = false;
     thumbnailTrack.querySelectorAll(".portfolio-thumbnail").forEach((button, buttonIndex) => {
         button.setAttribute("aria-pressed", String(buttonIndex === index));
     });
