@@ -245,8 +245,8 @@
     .portfolio-player__frame > img,
     .portfolio-player__frame > video {
         right: 50%;
-        bottom: 50%;
-        transform: translate(50%, 50%);
+        bottom: 0;
+        transform: translateX(50%);
     }
 
     .portfolio-details {
