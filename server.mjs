@@ -121,17 +121,17 @@ async function serveStatic(request, response, pathname) {
 const server = createServer((request, response) => {
     void (async () => {
         const url = new URL(request.url, "http://localhost");
+        const mediaPath = url.pathname;
+        if (mediaPath === "/api/media/list" || /^\/api\/media\/.+$/.test(mediaPath)) {
+            await proxyMedia(request, response, mediaPath);
+            return;
+        }
+
         let pathname;
         try {
             pathname = decodeURIComponent(url.pathname);
         } catch {
             sendText(response, 400, "Invalid URL.");
-            return;
-        }
-
-        const mediaMatch = pathname.match(/^\/api\/media\/[A-Za-z0-9_-]+$/);
-        if (pathname === "/api/media/list" || mediaMatch) {
-            await proxyMedia(request, response, pathname);
             return;
         }
 
