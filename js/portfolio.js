@@ -32,6 +32,7 @@ function createThumbnail(item, index) {
 
     const preview = document.createElement(isVideo(item) ? "video" : "img");
     preview.className = "portfolio-thumbnail__preview";
+    preview.crossOrigin = "anonymous";
     preview.dataset.src = mediaUrl(item.id);
 
     if (preview instanceof HTMLVideoElement) {
@@ -104,6 +105,7 @@ function selectMedia(index, shouldPlay) {
 
     const element = document.createElement(isVideo(item) ? "video" : "img");
     element.className = "portfolio-player__media";
+    element.crossOrigin = "anonymous";
     element.alt = isVideo(item) ? "" : item.name || "Selected portfolio image";
     element.setAttribute("aria-label", item.name || "Selected portfolio media");
     element.addEventListener("error", () => {
