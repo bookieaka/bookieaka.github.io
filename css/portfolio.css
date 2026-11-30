@@ -50,7 +50,7 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: visible;
-    background: #acacac;
+    background: var(--background);
 }
 
 .portfolio-player__frame > img,
@@ -59,7 +59,10 @@
     right: 0;
     bottom: 0;
     max-width: 100%;
+    max-height: 100%;
+    width: auto;
     height: auto;
+    object-fit: contain;
 }
 
 .portfolio-player__status {
