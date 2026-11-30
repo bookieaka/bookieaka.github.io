@@ -172,7 +172,7 @@
 
 .portfolio-thumbnail[aria-pressed="true"] {
     border-color: #00000000;
-    box-shadow: 0 0 0 5px #ffea04;
+    box-shadow: 0 0 0 3px #92907d;
 }
 
 .portfolio-thumbnail img,
