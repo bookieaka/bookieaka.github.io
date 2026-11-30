@@ -164,15 +164,15 @@
     padding: 0;
     border: 3px solid transparent;
     border-radius: 0.8rem;
-    background: #0d28f2;
+    background: #ffffff00;
     color: white;
     cursor: pointer;
     scroll-snap-align: start;
 }
 
 .portfolio-thumbnail[aria-pressed="true"] {
-    border-color: #111;
-    box-shadow: 0 0 0 2px #94f20d;
+    border-color: #111111;
+    box-shadow: 0 0 0 5px #ffffff;
 }
 
 .portfolio-thumbnail img,
