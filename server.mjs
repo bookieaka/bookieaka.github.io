@@ -59,6 +59,7 @@ async function streamMedia(request, response, fileId) {
     });
 
     const upstream = await fetchDriveMedia(fileId, {
+        apiKey: process.env.DRIVE_API_KEY,
         method: request.method,
         range: request.headers.range,
         signal: controller.signal

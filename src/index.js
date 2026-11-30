@@ -100,6 +100,7 @@ export default {
         let upstream;
         try {
             upstream = await fetchDriveMedia(fileId, {
+                apiKey: env.DRIVE_API_KEY,
                 method: request.method,
                 range: request.headers.get("Range"),
                 signal: request.signal

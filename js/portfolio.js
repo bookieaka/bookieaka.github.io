@@ -23,10 +23,11 @@ function setPlayerMessage(message) {
 }
 
 function createThumbnail(item, index) {
+    const labelText = item.name?.replace(/\.[^.]+$/, "") || `Media ${index + 1}`;
     const button = document.createElement("button");
     button.className = "portfolio-thumbnail";
     button.type = "button";
-    button.setAttribute("aria-label", `Play ${item.name || `media ${index + 1}`}`);
+    button.setAttribute("aria-label", `Play ${labelText}`);
     button.setAttribute("aria-pressed", "false");
     button.dataset.index = String(index);
 
@@ -50,7 +51,7 @@ function createThumbnail(item, index) {
 
     const label = document.createElement("span");
     label.className = "portfolio-thumbnail__label";
-    label.textContent = item.name || `Media ${index + 1}`;
+    label.textContent = labelText;
     button.append(preview, label);
     button.addEventListener("click", () => selectMedia(index, true));
 

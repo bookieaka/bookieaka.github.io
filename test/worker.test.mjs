@@ -20,23 +20,30 @@ function driveFile(id = imageId, mimeType = "image/jpeg", name = "image.jpg") {
 test("lists media through Drive API and streams range requests with CORS", async t => {
     let mediaRequest;
     let apiKeyHeader;
+    let mediaApiKeyHeader;
     t.mock.method(globalThis, "fetch", async (input, options) => {
         const url = new URL(input);
         if (url.hostname === "www.googleapis.com") {
-            apiKeyHeader = new Headers(options.headers).get("X-Goog-Api-Key");
+            const key = new Headers(options.headers).get("X-Goog-Api-Key");
+            if (url.searchParams.get("alt") === "media") {
+                mediaApiKeyHeader = key;
+                mediaRequest = { url: String(url), options };
+                return new Response("bytes", {
+                    status: 206,
+                    headers: {
+                        "accept-ranges": "bytes",
+                        "content-range": "bytes 0-4/10",
+                        "content-type": "image/jpeg"
+                    }
+                });
+            }
+
+            apiKeyHeader = key;
             assert.match(url.searchParams.get("q"), /'1uuPAu1JE8tx8qPM8a_1k0I7XsWHj-yFP' in parents/);
             return listingResponse([driveFile()]);
         }
 
-        mediaRequest = { url: String(url), options };
-        return new Response("bytes", {
-            status: 206,
-            headers: {
-                "accept-ranges": "bytes",
-                "content-range": "bytes 0-4/10",
-                "content-type": "image/jpeg"
-            }
-        });
+        assert.fail(`Unexpected upstream host: ${url.hostname}`);
     });
 
     const response = await worker.fetch(new Request(`${mediaUrl}${imageId}`, {
@@ -51,8 +58,9 @@ test("lists media through Drive API and streams range requests with CORS", async
     assert.equal(response.headers.get("access-control-allow-origin"), origin);
     assert.equal(response.headers.get("content-range"), "bytes 0-4/10");
     assert.equal(apiKeyHeader, "range-test-key");
+    assert.equal(mediaApiKeyHeader, "range-test-key");
     assert.equal(mediaRequest.options.headers.get("Range"), "bytes=0-4");
-    assert.match(mediaRequest.url, /drive\.google\.com\/uc\?export=download&id=/);
+    assert.match(mediaRequest.url, /www\.googleapis\.com\/drive\/v3\/files\/.+\?alt=media/);
 });
 
 test("lists supported media across Drive API pages and caches the result", async t => {
@@ -172,24 +180,11 @@ test("logs Google API rejection details without returning them to the browser", 
     assert.doesNotMatch(await response.text(), /API key is invalid/);
 });
 
-test("completes Google's virus-scan confirmation for large video ranges", async t => {
+test("downloads media through Drive API and forwards range requests", async t => {
     const fileId = "large-video-id";
-    let confirmedRequest;
+    let mediaRequest;
     t.mock.method(globalThis, "fetch", async (input, options) => {
-        const url = new URL(input);
-        if (url.hostname === "drive.google.com") {
-            assert.equal(options.headers.get("Range"), "bytes=0-1");
-            return new Response(
-                `<form id="download-form" action="https://drive.usercontent.google.com/download">` +
-                `<input type="hidden" name="id" value="${fileId}">` +
-                `<input type="hidden" name="export" value="download">` +
-                `<input type="hidden" name="confirm" value="t">` +
-                `<input type="hidden" name="uuid" value="confirmation-token"></form>`,
-                { headers: { "content-type": "text/html; charset=utf-8" } }
-            );
-        }
-
-        confirmedRequest = { url, options };
+        mediaRequest = { url: new URL(input), options };
         return new Response("ok", {
             status: 206,
             headers: {
@@ -200,21 +195,24 @@ test("completes Google's virus-scan confirmation for large video ranges", async 
     });
 
     const response = await fetchDriveMedia(fileId, {
+        apiKey: "download-test-key",
         method: "GET",
         range: "bytes=0-1"
     });
 
     assert.equal(response.status, 206);
-    assert.equal(confirmedRequest.url.hostname, "drive.usercontent.google.com");
-    assert.equal(confirmedRequest.url.searchParams.get("confirm"), "t");
-    assert.equal(confirmedRequest.url.searchParams.get("uuid"), "confirmation-token");
-    assert.equal(confirmedRequest.options.headers.get("Range"), "bytes=0-1");
+    assert.equal(mediaRequest.url.hostname, "www.googleapis.com");
+    assert.equal(mediaRequest.url.pathname, `/drive/v3/files/${fileId}`);
+    assert.equal(mediaRequest.url.searchParams.get("alt"), "media");
+    assert.equal(mediaRequest.options.headers.get("X-Goog-Api-Key"), "download-test-key");
+    assert.equal(mediaRequest.options.headers.get("Range"), "bytes=0-1");
 });
 
 test("returns a gateway error when Drive cannot be reached", async t => {
     t.mock.method(console, "error", () => {});
     t.mock.method(globalThis, "fetch", async input => {
-        if (new URL(input).hostname === "www.googleapis.com") {
+        const url = new URL(input);
+        if (url.hostname === "www.googleapis.com" && url.searchParams.get("alt") !== "media") {
             return listingResponse([driveFile()]);
         }
         throw new Error("upstream unavailable");

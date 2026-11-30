@@ -97,8 +97,8 @@ the page is refreshed. There is no file-size filter; very large videos may take
 longer to load. For faster startup and broader browser support, encode videos as
 MP4 with H.264 video and AAC audio, keep resolution and bitrate appropriate for
 the page, and move the MP4's metadata (`moov` atom) to the beginning of the file
-(often called “fast start” or “web optimized”). Google Drive's large-file
-virus-scan confirmation is handled by the Worker.
+(often called “fast start” or “web optimized”). The Worker streams media through
+the Drive API and forwards byte-range requests for video playback.
 
 All discovered media must be accessible to anyone with the link and is public
 to site visitors; the proxy does not make it private. The origin check protects

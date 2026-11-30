@@ -93,78 +93,10 @@ export async function getDriveMedia(apiKey) {
     }
 }
 
-function formInputValue(html, name) {
-    const inputPattern = new RegExp(
-        `<input\\b(?=[^>]*\\bname=["']${name}["'])[^>]*>`,
-        "i"
-    );
-    const input = html.match(inputPattern)?.[0];
-    return input?.match(/\bvalue=["']([^"']*)["']/i)?.[1];
-}
-
-function largeFileConfirmationUrl(html, fileId) {
-    const form = html.match(/<form\b(?=[^>]*\bid=["']download-form["'])[^>]*>/i)?.[0];
-    const action = form?.match(/\baction=["']([^"']+)["']/i)?.[1];
-    if (!action || formInputValue(html, "id") !== fileId) return null;
-
-    let confirmationUrl;
-    try {
-        confirmationUrl = new URL(action);
-    } catch {
-        return null;
-    }
-
-    if (
-        confirmationUrl.origin !== "https://drive.usercontent.google.com" ||
-        confirmationUrl.pathname !== "/download"
-    ) {
-        return null;
-    }
-
-    for (const name of ["id", "export", "confirm", "uuid"]) {
-        const value = formInputValue(html, name);
-        if (value) confirmationUrl.searchParams.set(name, value);
-    }
-
-    confirmationUrl.searchParams.set("id", fileId);
-    confirmationUrl.searchParams.set("export", "download");
-    confirmationUrl.searchParams.set("confirm", "t");
-    return confirmationUrl;
-}
-
-export async function fetchDriveMedia(fileId, { method, range, signal }) {
-    const headers = new Headers();
+export async function fetchDriveMedia(fileId, { apiKey, method, range, signal }) {
+    const headers = new Headers({ "X-Goog-Api-Key": apiKey });
     if (range) headers.set("Range", range);
 
-    const url = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
-    let response = await fetch(url, { method, headers, signal, redirect: "follow" });
-
-    if (!response.headers.get("content-type")?.toLowerCase().includes("text/html")) {
-        return response;
-    }
-
-    let confirmationResponse = response;
-    if (method === "HEAD") {
-        const confirmationHeaders = new Headers(headers);
-        confirmationHeaders.set("Range", "bytes=0-0");
-        confirmationResponse = await fetch(url, {
-            method: "GET",
-            headers: confirmationHeaders,
-            signal,
-            redirect: "follow"
-        });
-    }
-
-    const html = await confirmationResponse.text();
-    const confirmationUrl = largeFileConfirmationUrl(html, fileId);
-    if (!confirmationUrl) {
-        throw new Error("Google Drive returned a page instead of media.");
-    }
-
-    response = await fetch(confirmationUrl, { method, headers, signal, redirect: "follow" });
-    if (response.headers.get("content-type")?.toLowerCase().includes("text/html")) {
-        throw new Error("Google Drive did not provide the requested media.");
-    }
-
-    return response;
+    const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`;
+    return fetch(url, { method, headers, signal });
 }
