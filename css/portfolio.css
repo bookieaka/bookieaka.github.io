@@ -1,0 +1,271 @@
+.portfolio-page {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+    padding: 0;
+}
+
+.portfolio-stage {
+    position: relative;
+    container-type: inline-size;
+    display: grid;
+    width: min(100%, 133.333svh);
+    aspect-ratio: 4 / 3;
+    grid-template-columns: minmax(0, 2fr) minmax(12rem, 0.95fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "player ."
+        "carousel carousel";
+    gap: 1.25rem 2rem;
+    padding: 4.5% 5%;
+}
+
+.portfolio-nav {
+    position: absolute;
+    top: 68.1%;
+    left: 68.75%;
+    width: 30%;
+    margin: 0;
+    --site-navigation-font-size: 1.572222cqw;
+    --site-navigation-line-height: 2.933333cqw;
+}
+
+.portfolio-carousel__arrow:focus-visible,
+.portfolio-thumbnail:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.portfolio-player {
+    position: absolute;
+    bottom: calc(100% - 67% - 5.866666cqw);
+    left: 4.1%;
+    min-width: 0;
+    width: 62.5%;
+}
+
+.portfolio-player__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: visible;
+    background: #acacac;
+}
+
+.portfolio-player__frame > img,
+.portfolio-player__frame > video {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-width: 100%;
+    height: auto;
+}
+
+.portfolio-player__status {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    background: rgb(17 17 17 / 82%);
+    color: white;
+    font-size: 0.8rem;
+}
+
+.portfolio-details {
+    position: absolute;
+    top: 52.5%;
+    left: 68.75%;
+    width: 30%;
+    text-align: left;
+}
+
+.portfolio-details h1 {
+    margin: 0;
+    font-size: 2.604167cqw;
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 1.17;
+}
+
+.portfolio-details p {
+    width: 85%;
+    margin: 0.277778cqw 0 0;
+    font-size: 1.302083cqw;
+    line-height: 1.17;
+}
+
+.portfolio-carousel {
+    grid-area: carousel;
+    min-width: 0;
+    align-self: end;
+}
+
+.portfolio-carousel__header {
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.portfolio-carousel__count {
+    margin: 0;
+    font-size: 0.75rem;
+}
+
+.portfolio-carousel__controls {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.portfolio-carousel__arrow {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.portfolio-carousel__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.portfolio-carousel__track {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 0.4rem 0.2rem 0.65rem;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: #777 transparent;
+}
+
+.portfolio-thumbnail {
+    position: relative;
+    flex: 0 0 clamp(7rem, 12cqw, 8.5rem);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 0.8rem;
+    background: #0d28f2;
+    color: white;
+    cursor: pointer;
+    scroll-snap-align: start;
+}
+
+.portfolio-thumbnail[aria-pressed="true"] {
+    border-color: #111;
+    box-shadow: 0 0 0 2px #94f20d;
+}
+
+.portfolio-thumbnail img,
+.portfolio-thumbnail video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.portfolio-thumbnail__label {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    padding: 0.25rem 0.35rem;
+    background: linear-gradient(transparent, rgb(0 0 0 / 75%));
+    font-size: 0.65rem;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.portfolio-carousel__message {
+    margin: 0.5rem 0;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 700px) {
+    .portfolio-page {
+        display: block;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .portfolio-stage {
+        width: 100%;
+        aspect-ratio: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        grid-template-areas:
+            "player"
+            "carousel"
+            "details"
+            "nav";
+        gap: clamp(1rem, 4vh, 1.75rem);
+        padding: 0;
+    }
+
+    .portfolio-nav {
+        grid-area: nav;
+        position: static;
+        top: auto;
+        left: auto;
+        width: min(100%, 22rem);
+        justify-self: end;
+        margin: -1.5rem 0 0 auto;
+        --site-navigation-font-size: 0.875rem;
+        --site-navigation-line-height: 1.8;
+    }
+
+    .portfolio-player {
+        grid-area: player;
+        position: relative;
+        bottom: auto;
+        left: auto;
+        width: 100%;
+    }
+
+    .portfolio-details {
+        position: relative;
+        grid-area: details;
+        top: auto;
+        left: auto;
+        width: min(100%, 22rem);
+        justify-self: end;
+    }
+
+    .portfolio-details h1 {
+        font-size: clamp(1.125rem, 5vw, 1.5rem);
+    }
+
+    .portfolio-details p {
+        width: 100%;
+        margin-top: 0.35rem;
+        font-size: 0.875rem;
+        line-height: 1.35;
+    }
+
+    .portfolio-thumbnail {
+        flex-basis: clamp(7rem, 32vw, 9rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portfolio-carousel__track {
+        scroll-behavior: auto;
+    }
+}

@@ -108,25 +108,35 @@ body {
     top: 68.1%;
     left: 68.75%;
     width: 30%;
-    font-size: 1.415cqw;
-    line-height: 2.64cqw;
+    --site-navigation-font-size: 1.415cqw;
+    --site-navigation-line-height: 2.64cqw;
 }
 
-.landing-links p {
+.site-navigation {
+    font-size: var(--site-navigation-font-size, 0.875rem);
+    line-height: var(--site-navigation-line-height, 1.8);
+    text-align: left;
+}
+
+.site-navigation p {
     margin: 0;
 }
 
-.landing-links a {
+.site-navigation a,
+.site-navigation button {
     color: inherit;
+    font: inherit;
     text-decoration: none;
 }
 
-.landing-links a:hover {
+.site-navigation a:hover,
+.site-navigation button:hover {
     text-decoration: underline;
     text-underline-offset: 0.15em;
 }
 
-.landing-links a:focus-visible {
+.site-navigation a:focus-visible,
+.site-navigation button:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
 }
@@ -311,8 +321,11 @@ body {
         left: auto;
         width: min(100%, 22rem);
         margin: -1.5rem 0 0 auto;
-        font-size: 0.875rem;
-        line-height: 1.8;
+    }
+
+    .site-navigation {
+        --site-navigation-font-size: 0.875rem;
+        --site-navigation-line-height: 1.8;
     }
 }
 

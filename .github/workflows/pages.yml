@@ -30,9 +30,9 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site/css _site/js
-          cp index.html motto-mask.svg _site/
-          cp css/style.css _site/css/
-          cp js/media.js _site/js/
+          cp index.html portfolio.html motto-mask.svg _site/
+          cp css/style.css css/portfolio.css _site/css/
+          cp js/media.js js/portfolio.js _site/js/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

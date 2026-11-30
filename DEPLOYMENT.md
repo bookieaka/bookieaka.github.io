@@ -12,9 +12,9 @@ Drive media so the files do not need to be copied into this repository.
    only the site files listed below.
 2. In the repository, open **Settings → Pages** and set the build and deployment
    source to **GitHub Actions**.
-3. The workflow at `.github/workflows/pages.yml` publishes only the page, its
-   stylesheet, the media script, and the motto mask. It does not publish the
-   local Node server or the Affinity design source files.
+3. The workflow at `.github/workflows/pages.yml` publishes the home and
+   portfolio pages, their stylesheets and media scripts, and the motto mask. It
+   does not publish the local Node server or the Affinity design source files.
 4. Wait for the **Deploy static site to GitHub Pages** workflow to finish. The
    site origin will look like `https://USERNAME.github.io` (or your custom
    domain). For a project site, the project name is a path after that origin;
