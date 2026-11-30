@@ -101,6 +101,10 @@
 }
 
 .portfolio-details__media-name {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
     margin: 1.2em 0 0;
     font-size: 1.6cqw;
     font-weight: 700;
@@ -278,6 +282,8 @@
     }
 
     .portfolio-details__media-name {
+        position: static;
+        width: 100%;
         margin-top: 1.2em;
         font-size: 1rem;
     }
