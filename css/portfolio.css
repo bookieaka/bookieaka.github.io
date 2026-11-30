@@ -101,10 +101,6 @@
 }
 
 .portfolio-details__media-name {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
     margin: 1.2em 0 0;
     font-size: 1.6cqw;
     font-weight: 700;
@@ -214,7 +210,7 @@
     font-size: 0.85rem;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
     .portfolio-page {
         display: block;
         padding: 1.5rem 1.25rem;
@@ -282,14 +278,45 @@
     }
 
     .portfolio-details__media-name {
-        position: static;
-        width: 100%;
         margin-top: 1.2em;
         font-size: 1rem;
     }
 
+    .portfolio-player .portfolio-selected-name {
+        text-align: center;
+    }
+
+    .portfolio-details .portfolio-selected-name {
+        display: none;
+    }
+
     .portfolio-thumbnail {
         flex-basis: clamp(7rem, 32vw, 9rem);
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .portfolio-page {
+        padding-block: 0.75rem;
+    }
+
+    .portfolio-stage {
+        gap: 0.75rem;
+    }
+
+    .portfolio-player {
+        width: min(100%, 70svh);
+        justify-self: center;
+    }
+
+    .portfolio-nav {
+        margin-top: 0;
+    }
+}
+
+@media (min-width: 701px) and (min-height: 501px) {
+    .portfolio-player .portfolio-selected-name {
+        display: none;
     }
 }
 

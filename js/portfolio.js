@@ -3,7 +3,7 @@ const playerStatus = document.querySelector("#portfolio-status");
 const thumbnailTrack = document.querySelector("#portfolio-thumbnails");
 const listStatus = document.querySelector("#portfolio-list-status");
 const countStatus = document.querySelector("#portfolio-count");
-const selectedName = document.querySelector("#portfolio-selected-name");
+const selectedNames = document.querySelectorAll(".portfolio-selected-name");
 const carouselButtons = document.querySelectorAll(".portfolio-carousel__arrow");
 const configuredProxyUrl = document.querySelector('meta[name="media-proxy-url"]')?.content.trim();
 const mediaProxyUrl = configuredProxyUrl?.replace(/\/+$/, "") || "";
@@ -99,8 +99,10 @@ function selectMedia(index, shouldPlay) {
     if (!item) return;
 
     selectedIndex = index;
-    selectedName.textContent = displayNameFor(item, index);
-    selectedName.hidden = false;
+    selectedNames.forEach(selectedName => {
+        selectedName.textContent = displayNameFor(item, index);
+        selectedName.hidden = false;
+    });
     thumbnailTrack.querySelectorAll(".portfolio-thumbnail").forEach((button, buttonIndex) => {
         button.setAttribute("aria-pressed", String(buttonIndex === index));
     });
