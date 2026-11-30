@@ -3,6 +3,7 @@ const configuredProxyUrl = document.querySelector('meta[name="media-proxy-url"]'
 const mediaProxyUrl = configuredProxyUrl?.replace(/\/+$/, "") || "";
 const failedMedia = new Set();
 let media = [];
+let mediaQueue = [];
 let activeMedia = null;
 let activeId = null;
 let rotationTimer;
@@ -12,37 +13,62 @@ function isVideo(item) {
     return item.mimeType.startsWith("video/");
 }
 
+function shuffle(items) {
+    const shuffled = [...items];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return shuffled;
+}
+
 function chooseMedia(attempted) {
-    let candidates = media.filter(item =>
-        item.id !== activeId &&
-        !failedMedia.has(item.id) &&
-        !attempted.has(item.id)
-    );
-
-    if (!candidates.length && attempted.size === 0) {
+    if (!mediaQueue.length && attempted.size === 0) {
         failedMedia.clear();
-        candidates = media.filter(item => item.id !== activeId);
+        mediaQueue = shuffle(media.filter(item => item.id !== activeId));
     }
-
-    if (!candidates.length) {
-        console.error("No available portfolio media could be loaded.");
-        return null;
-    }
-
-    const lightweight = candidates.filter(item =>
-        Number(item.size) > 0 && Number(item.size) <= homeMediaMaxBytes
-    );
-    if (lightweight.length) candidates = lightweight;
 
     if (!activeId) {
+        let candidates = mediaQueue.filter(item =>
+            !failedMedia.has(item.id) && !attempted.has(item.id)
+        );
+        const lightweight = candidates.filter(item =>
+            Number(item.size) > 0 && Number(item.size) <= homeMediaMaxBytes
+        );
+        if (lightweight.length) candidates = lightweight;
+
         const images = candidates.filter(item => item.mimeType.startsWith("image/"));
         if (images.length) {
             const smallestSize = Math.min(...images.map(item => Number(item.size) || Infinity));
             candidates = images.filter(item => Number(item.size) === smallestSize);
         }
+
+        if (candidates.length) {
+            const selected = candidates[Math.floor(Math.random() * candidates.length)];
+            mediaQueue = mediaQueue.filter(item => item.id !== selected.id);
+            return selected;
+        }
+    } else {
+        while (mediaQueue.length) {
+            const candidate = mediaQueue.shift();
+            if (
+                candidate.id !== activeId &&
+                !failedMedia.has(candidate.id) &&
+                !attempted.has(candidate.id)
+            ) {
+                return candidate;
+            }
+        }
+
+        if (attempted.size === 0 && failedMedia.size) {
+            failedMedia.clear();
+            mediaQueue = shuffle(media.filter(item => item.id !== activeId));
+            if (mediaQueue.length) return mediaQueue.shift();
+        }
     }
 
-    return candidates[Math.floor(Math.random() * candidates.length)];
+    console.error("No available portfolio media could be loaded.");
+    return null;
 }
 
 function loadNext(attempted = new Set()) {
@@ -133,6 +159,7 @@ async function initializeMedia() {
         }
 
         media = items;
+        mediaQueue = shuffle(items);
         loadNext();
     } catch (error) {
         console.error("Unable to load the portfolio media list.", error);
