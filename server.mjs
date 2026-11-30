@@ -4,10 +4,13 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { fetchDriveMedia, getDriveMedia } from "./src/drive-media.js";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT) || 3000;
+const mediaProxyUrl = (
+    process.env.MEDIA_PROXY_URL ||
+    "https://bookieaka-drive-media.landingpagemedia.workers.dev"
+).replace(/\/+$/, "");
 
 const mimeTypes = new Map([
     [".css", "text/css; charset=utf-8"],
@@ -30,24 +33,10 @@ function sendText(response, status, message) {
     response.end(message);
 }
 
-async function streamMedia(request, response, fileId) {
+async function proxyMedia(request, response, pathname) {
     if (request.method !== "GET" && request.method !== "HEAD") {
         response.setHeader("allow", "GET, HEAD");
         sendText(response, 405, "Method not allowed.");
-        return;
-    }
-
-    let files;
-    try {
-        files = await getDriveMedia(process.env.DRIVE_API_KEY);
-    } catch (error) {
-        console.error("Google Drive listing failed:", error);
-        sendText(response, process.env.DRIVE_API_KEY ? 502 : 503, "Unable to list Drive media.");
-        return;
-    }
-
-    if (!files.some(file => file.id === fileId)) {
-        sendText(response, 404, "Media not found in the configured Drive folder.");
         return;
     }
 
@@ -58,23 +47,26 @@ async function streamMedia(request, response, fileId) {
         if (!response.writableEnded) abortUpstream();
     });
 
-    const upstream = await fetchDriveMedia(fileId, {
-        apiKey: process.env.DRIVE_API_KEY,
+    const headers = new Headers({ Origin: `http://localhost:${port}` });
+    if (request.headers.range) headers.set("Range", request.headers.range);
+    const upstream = await fetch(`${mediaProxyUrl}${pathname}`, {
         method: request.method,
-        range: request.headers.range,
+        headers,
         signal: controller.signal
     });
 
     response.statusCode = upstream.status;
-    response.setHeader(
+    for (const header of [
+        "accept-ranges",
+        "cache-control",
+        "content-disposition",
+        "content-length",
+        "content-range",
         "content-type",
-        upstream.headers.get("content-type") || "application/octet-stream"
-    );
-    response.setHeader("content-disposition", "inline");
-    response.setHeader("x-content-type-options", "nosniff");
-    response.setHeader("cache-control", "public, max-age=300");
-
-    for (const header of ["accept-ranges", "content-length", "content-range", "etag", "last-modified"]) {
+        "etag",
+        "last-modified",
+        "x-content-type-options"
+    ]) {
         const value = upstream.headers.get(header);
         if (value) response.setHeader(header, value);
     }
@@ -137,35 +129,9 @@ const server = createServer((request, response) => {
             return;
         }
 
-        const mediaMatch = pathname.match(/^\/api\/media\/([A-Za-z0-9_-]+)$/);
-        if (pathname === "/api/media/list") {
-            if (request.method !== "GET" && request.method !== "HEAD") {
-                response.setHeader("allow", "GET, HEAD");
-                sendText(response, 405, "Method not allowed.");
-                return;
-            }
-
-            let files;
-            try {
-                files = await getDriveMedia(process.env.DRIVE_API_KEY);
-            } catch (error) {
-                console.error("Google Drive listing failed:", error);
-                sendText(response, process.env.DRIVE_API_KEY ? 502 : 503, "Unable to list Drive media.");
-                return;
-            }
-
-            const body = JSON.stringify(files);
-            response.writeHead(200, {
-                "content-type": "application/json; charset=utf-8",
-                "content-length": Buffer.byteLength(body),
-                "cache-control": "public, max-age=300"
-            });
-            response.end(request.method === "HEAD" ? undefined : body);
-            return;
-        }
-
-        if (mediaMatch) {
-            await streamMedia(request, response, mediaMatch[1]);
+        const mediaMatch = pathname.match(/^\/api\/media\/[A-Za-z0-9_-]+$/);
+        if (pathname === "/api/media/list" || mediaMatch) {
+            await proxyMedia(request, response, pathname);
             return;
         }
 

@@ -117,6 +117,7 @@ function selectMedia(index, shouldPlay) {
 
     if (element instanceof HTMLVideoElement) {
         element.controls = true;
+        element.muted = false;
         element.playsInline = true;
         element.preload = "auto";
         element.addEventListener("loadeddata", () => {
@@ -160,7 +161,7 @@ async function initializePortfolio() {
 
     const response = await fetch(`${mediaProxyUrl}/api/media/list`);
     if (!response.ok) {
-        throw new Error(`Drive media listing failed with HTTP ${response.status}.`);
+        throw new Error(`Portfolio media listing failed with HTTP ${response.status}.`);
     }
 
     const items = await response.json();
@@ -175,7 +176,7 @@ async function initializePortfolio() {
         (item.mimeType.startsWith("image/") || item.mimeType.startsWith("video/"))
     );
     if (!media.length) {
-        throw new Error("The shared Drive folder contains no supported image or video files.");
+        throw new Error("No supported media has been uploaded to the portfolio library.");
     }
 
     if ("IntersectionObserver" in window) {

@@ -6,6 +6,7 @@ let media = [];
 let activeMedia = null;
 let activeId = null;
 let rotationTimer;
+const homeMediaMaxBytes = 25 * 1024 * 1024;
 
 function isVideo(item) {
     return item.mimeType.startsWith("video/");
@@ -24,8 +25,21 @@ function chooseMedia(attempted) {
     }
 
     if (!candidates.length) {
-        console.error("No available Google Drive media could be loaded.");
+        console.error("No available portfolio media could be loaded.");
         return null;
+    }
+
+    const lightweight = candidates.filter(item =>
+        Number(item.size) > 0 && Number(item.size) <= homeMediaMaxBytes
+    );
+    if (lightweight.length) candidates = lightweight;
+
+    if (!activeId) {
+        const images = candidates.filter(item => item.mimeType.startsWith("image/"));
+        if (images.length) {
+            const smallestSize = Math.min(...images.map(item => Number(item.size) || Infinity));
+            candidates = images.filter(item => Number(item.size) === smallestSize);
+        }
     }
 
     return candidates[Math.floor(Math.random() * candidates.length)];
@@ -58,7 +72,7 @@ function loadNext(attempted = new Set()) {
 
     const timeoutMs = Math.max(20000, Math.min(60000, Number(item.size || 0) / 1048576 * 1000));
     const timeout = window.setTimeout(() => {
-        fail(new Error("Timed out while loading Google Drive media."));
+        fail(new Error("Timed out while loading portfolio media."));
     }, timeoutMs);
 
     function fail(error) {
@@ -67,7 +81,7 @@ function loadNext(attempted = new Set()) {
         window.clearTimeout(timeout);
         failedMedia.add(item.id);
         element.remove();
-        console.error(`Unable to load or play ${item.name} from Google Drive.`, error);
+        console.error(`Unable to load or play ${item.name} from the portfolio media library.`, error);
         window.setTimeout(() => loadNext(attempted), 1000);
     }
 
@@ -115,13 +129,13 @@ async function initializeMedia() {
 
         const items = await response.json();
         if (!Array.isArray(items) || items.length === 0) {
-            throw new Error("The shared Drive folder contains no supported image or video files.");
+            throw new Error("No supported media has been uploaded to the portfolio library.");
         }
 
         media = items;
         loadNext();
     } catch (error) {
-        console.error("Unable to load the media list from Google Drive.", error);
+        console.error("Unable to load the portfolio media list.", error);
     }
 }
 

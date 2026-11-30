@@ -93,10 +93,17 @@ export async function getDriveMedia(apiKey) {
     }
 }
 
-export async function fetchDriveMedia(fileId, { apiKey, method, range, signal }) {
+export async function fetchDriveMedia(fileId, apiKey, range, signal) {
+    if (!apiKey) throw new Error("The DRIVE_API_KEY Cloudflare secret is not configured.");
+
+    const url = new URL(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`
+    );
+    url.searchParams.set("alt", "media");
+
     const headers = new Headers({ "X-Goog-Api-Key": apiKey });
     if (range) headers.set("Range", range);
 
-    const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`;
-    return fetch(url, { method, headers, signal });
+    return fetch(url, { headers, signal });
 }
+

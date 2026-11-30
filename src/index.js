@@ -1,6 +1,6 @@
 import { fetchDriveMedia, getDriveMedia } from "./drive-media.js";
 
-const corsHeaders = "Range";
+const requestHeaders = "Range";
 const exposedHeaders = [
     "Accept-Ranges",
     "Content-Length",
@@ -23,7 +23,7 @@ function corsResponseHeaders(origin) {
     return {
         "access-control-allow-origin": origin,
         "access-control-allow-methods": "GET, HEAD, OPTIONS",
-        "access-control-allow-headers": corsHeaders,
+        "access-control-allow-headers": requestHeaders,
         "access-control-expose-headers": exposedHeaders,
         "access-control-max-age": "86400",
         "vary": "Origin"
@@ -54,6 +54,50 @@ function jsonResponse(files, method, headers) {
     });
 }
 
+function driveResponseHeaders(origin, file, upstream) {
+    const headers = new Headers({
+        ...corsResponseHeaders(origin),
+        "accept-ranges": upstream.headers.get("accept-ranges") || "bytes",
+        "cache-control": "public, max-age=3600",
+        "content-disposition": "inline",
+        "content-type": upstream.headers.get("content-type") || file.mimeType,
+        "x-content-type-options": "nosniff"
+    });
+
+    for (const name of ["content-length", "content-range", "etag", "last-modified"]) {
+        const value = upstream.headers.get(name);
+        if (value) headers.set(name, value);
+    }
+
+    return headers;
+}
+
+function metadataHeaders(origin, file) {
+    const headers = new Headers({
+        ...corsResponseHeaders(origin),
+        "accept-ranges": "bytes",
+        "cache-control": "public, max-age=3600",
+        "content-disposition": "inline",
+        "content-type": file.mimeType,
+        "x-content-type-options": "nosniff"
+    });
+    if (file.size) headers.set("content-length", file.size);
+    return headers;
+}
+
+async function getMediaList(env, origin, method) {
+    try {
+        return jsonResponse(await getDriveMedia(env.DRIVE_API_KEY), method, corsResponseHeaders(origin));
+    } catch (error) {
+        console.error("Portfolio media listing failed:", error);
+        return textResponse(
+            env.DRIVE_API_KEY ? 502 : 503,
+            "Unable to list portfolio media from Google Drive.",
+            corsResponseHeaders(origin)
+        );
+    }
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -78,59 +122,55 @@ export default {
             });
         }
 
+        if (isMediaList) return getMediaList(env, origin, request.method);
+        if (!env.DRIVE_API_KEY) {
+            return textResponse(503, "The DRIVE_API_KEY secret is not configured.", headers);
+        }
+
         let files;
         try {
             files = await getDriveMedia(env.DRIVE_API_KEY);
         } catch (error) {
-            console.error("Google Drive listing failed:", error);
-            return textResponse(
-                env.DRIVE_API_KEY ? 502 : 503,
-                "Unable to list Drive media. Check the Worker DRIVE_API_KEY secret.",
-                headers
-            );
+            console.error("Portfolio media lookup failed:", error);
+            return textResponse(502, "Unable to look up portfolio media in Google Drive.", headers);
         }
 
-        if (isMediaList) return jsonResponse(files, request.method, headers);
+        const file = files.find(item => item.id === mediaMatch[1]);
+        if (!file) return textResponse(404, "Media not found in the Google Drive folder.", headers);
 
-        const fileId = mediaMatch[1];
-        if (!files.some(file => file.id === fileId)) {
-            return textResponse(404, "Media not found in the configured Drive folder.", headers);
+        if (request.method === "HEAD") {
+            return new Response(null, { status: 200, headers: metadataHeaders(origin, file) });
         }
 
         let upstream;
         try {
-            upstream = await fetchDriveMedia(fileId, {
-                apiKey: env.DRIVE_API_KEY,
-                method: request.method,
-                range: request.headers.get("Range"),
-                signal: request.signal
-            });
+            upstream = await fetchDriveMedia(
+                file.id,
+                env.DRIVE_API_KEY,
+                request.headers.get("Range"),
+                request.signal
+            );
         } catch (error) {
-            console.error("Google Drive media request failed:", error);
-            return textResponse(502, "Unable to retrieve Drive media.", headers);
+            console.error(`Google Drive media request failed for ${file.name}:`, error);
+            return textResponse(502, "Unable to retrieve media from Google Drive.", headers);
         }
 
-        const responseHeaders = new Headers(headers);
-        responseHeaders.set("content-disposition", "inline");
-        responseHeaders.set("x-content-type-options", "nosniff");
-        responseHeaders.set("cache-control", "public, max-age=300");
-
-        for (const header of [
-            "accept-ranges",
-            "content-length",
-            "content-range",
-            "content-type",
-            "etag",
-            "last-modified"
-        ]) {
-            const value = upstream.headers.get(header);
-            if (value) responseHeaders.set(header, value);
+        if (!upstream.ok) {
+            const details = (await upstream.text()).slice(0, 1000);
+            console.error(
+                `Google Drive media request failed for ${file.name} with HTTP ${upstream.status}:`,
+                details
+            );
+            return textResponse(
+                upstream.status,
+                `Google Drive could not provide this media (HTTP ${upstream.status}).`,
+                headers
+            );
         }
 
-        return new Response(request.method === "HEAD" ? null : upstream.body, {
+        return new Response(upstream.body, {
             status: upstream.status,
-            statusText: upstream.statusText,
-            headers: responseHeaders
+            headers: driveResponseHeaders(origin, file, upstream)
         });
     }
 };
