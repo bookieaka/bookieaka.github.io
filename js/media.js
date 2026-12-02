@@ -7,6 +7,8 @@ let mediaQueue = [];
 let activeMedia = null;
 let activeId = null;
 let rotationTimer;
+const homeMediaDurationMs = 6000;
+const videoEndBufferSeconds = 1;
 const homeMediaMaxBytes = 25 * 1024 * 1024;
 
 function isVideo(item) {
@@ -140,12 +142,17 @@ function loadNext(attempted = new Set()) {
             }, 500);
         }
 
-        rotationTimer = window.setTimeout(() => loadNext(), 12000);
+        rotationTimer = window.setTimeout(() => loadNext(), homeMediaDurationMs);
     }
 
     element.addEventListener("error", () => fail(new Error("The media request failed.")), { once: true });
     if (element instanceof HTMLVideoElement) {
         element.addEventListener("loadeddata", () => {
+            const duration = element.duration;
+            if (Number.isFinite(duration) && duration > 0) {
+                const latestStart = Math.max(0, duration - Math.min(videoEndBufferSeconds, duration / 2));
+                element.currentTime = Math.random() * latestStart;
+            }
             element.play().catch(fail);
         }, { once: true });
         element.addEventListener("playing", activate, { once: true });
